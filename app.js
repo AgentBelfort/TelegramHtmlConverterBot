@@ -2,13 +2,22 @@ import { Telegraf } from "telegraf";
 import { message } from "telegraf/filters";
 import { pre } from "telegraf/format";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { toHTML } from "./toHtml.js";
 
-// Подхватываем .env рядом со скриптом (работает при любом способе запуска: pm2, node, npm)
+// Подхватываем .env рядом со скриптом (работает при любом способе запуска и любой версии Node)
 if (!process.env.BOT_TOKEN) {
+  const envPath = fileURLToPath(new URL(".env", import.meta.url));
   try {
-    process.loadEnvFile(fileURLToPath(new URL(".env", import.meta.url)));
-  } catch {}
+    for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*?)\s*$/);
+      if (match && !(match[1] in process.env)) {
+        process.env[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
+      }
+    }
+  } catch (err) {
+    console.error(`Could not read ${envPath}: ${err.message}`);
+  }
 }
 
 if (!process.env.BOT_TOKEN) {
