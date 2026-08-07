@@ -1,10 +1,18 @@
 import { Telegraf } from "telegraf";
 import { message } from "telegraf/filters";
 import { pre } from "telegraf/format";
+import { fileURLToPath } from "node:url";
 import { toHTML } from "./toHtml.js";
 
+// Подхватываем .env рядом со скриптом (работает при любом способе запуска: pm2, node, npm)
 if (!process.env.BOT_TOKEN) {
-  console.error("BOT_TOKEN is not set. Run with: node --env-file=.env app.js");
+  try {
+    process.loadEnvFile(fileURLToPath(new URL(".env", import.meta.url)));
+  } catch {}
+}
+
+if (!process.env.BOT_TOKEN) {
+  console.error("BOT_TOKEN is not set. Create a .env file next to app.js (see .env.example).");
   process.exit(1);
 }
 
