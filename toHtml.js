@@ -2,10 +2,10 @@
 // Поддерживает все типы из https://core.telegram.org/bots/api#html-style,
 // включая blockquote и expandable blockquote.
 
-const escapeHtml = s =>
+export const escapeHtml = s =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const escapeAttr = s => escapeHtml(s).replace(/"/g, "&quot;");
+export const escapeAttr = s => escapeHtml(s).replace(/"/g, "&quot;");
 
 function openClose(entity) {
   switch (entity.type) {
@@ -31,6 +31,12 @@ function openClose(entity) {
       return [`<a href="tg://user?id=${entity.user.id}">`, "</a>"];
     case "custom_emoji":
       return [`<tg-emoji emoji-id="${escapeAttr(entity.custom_emoji_id)}">`, "</tg-emoji>"];
+    case "date_time": {
+      const format = entity.date_time_format
+        ? ` format="${escapeAttr(entity.date_time_format)}"`
+        : "";
+      return [`<tg-time unix="${entity.unix_time}"${format}>`, "</tg-time>"];
+    }
     case "blockquote":
       return ["<blockquote>", "</blockquote>"];
     case "expandable_blockquote":
